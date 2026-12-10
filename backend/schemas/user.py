@@ -1,5 +1,6 @@
 from uuid import UUID
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
+import re
 
 class CreateUserRequest(BaseModel):
     username: str
@@ -9,6 +10,21 @@ class CreateUserRequest(BaseModel):
     role: str
     location_id: UUID | None = None
     bus: str | None = None
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        value = value.strip()
+
+        if not re.fullmatch(r"[6-9]\d{9}", value):
+            raise ValueError(
+                "Phone number must be a valid 10-digit Indian mobile number"
+            )
+
+        return value
 
 
 class UserResponse(BaseModel):

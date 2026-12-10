@@ -218,6 +218,65 @@ def test_create_user_duplicate_username(client, db):
     db.add.assert_not_called()
 
 # --------------------------------------------------
+# Invalid Phone Number Tests
+# --------------------------------------------------
+
+@pytest.mark.parametrize(
+    "phone",
+    [
+        "5876543210",    # Starts with 5
+        "987654321",     # Only 9 digits
+        "98765432100",   # 11 digits
+        "98765abc10",    # Contains alphabets
+        "98765@3210",    # Contains special characters
+    ],
+)
+def test_create_user_invalid_phone(client, db, phone):
+    response = client.post(
+        "/admin/users",
+        json={
+            "username": "newuser",
+            "password": "password123",
+            "name": "New User",
+            "phone": phone,
+            "role": "user",
+        },
+    )
+
+    assert response.status_code == 422
+    assert "Phone number must be a valid 10-digit Indian mobile number" in str(
+        response.json()
+    )
+
+    db.add.assert_not_called()
+    db.commit.assert_not_called()
+
+# --------------------------------------------------
+# Optional Phone Number
+# --------------------------------------------------
+
+def test_create_user_without_phone(client, db, monkeypatch):
+    monkeypatch.setattr(admin_routes, "hash_password", lambda password: "hashed")
+    set_queries(db, make_query(first=None))
+    set_refresh_defaults(db)
+
+    response = client.post(
+        "/admin/users",
+        json={
+            "username": "newuser",
+            "password": "password123",
+            "name": "New User",
+            "role": "user",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["phone"] is None
+
+    db.add.assert_called_once()
+    db.commit.assert_called_once()
+
+# --------------------------------------------------
 # POST /admin/meal-items
 # --------------------------------------------------
 
