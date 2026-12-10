@@ -41,6 +41,11 @@ export default function AddUserScreen() {
     async function handleCreateUser() {
         if (isSubmitting) return;
 
+        if (phone.trim() !== "" && !/^[6-9]\d{9}$/.test(phone.trim())) {
+            setError("Enter a valid 10-digit Indian mobile number (starting with 6–9).");
+            return;
+        }
+
         setError("");
 
         // validation...
@@ -118,11 +123,16 @@ export default function AddUserScreen() {
                     <Text style={styles.label}>Phone</Text>
                     <TextInput
                         style={styles.input}
-                        placeholder="Enter phone number"
+                        placeholder="Enter 10-digit phone number"
                         value={phone}
-                        onChangeText={setPhone}
-                        keyboardType="phone-pad"
+                        onChangeText={(value) => setPhone(value.replace(/\D/g, "").slice(0, 10))}
+                        keyboardType="number-pad"
+                        maxLength={10}
                     />
+                    <Text style={styles.helperText}>
+                        Enter a 10-digit Indian mobile number starting with 6, 7, 8, or 9.
+                        Country code (+91) is not required.
+                    </Text>
 
                     <Text style={styles.label}>Role</Text>
 

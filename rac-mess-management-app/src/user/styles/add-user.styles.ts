@@ -137,4 +137,11 @@ export const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#FFFFFF",
   },
+
+  helperText: {
+    fontSize: 12,
+    color: "#777",
+    marginTop: -6,
+    marginBottom: 12,
+  },
 });
