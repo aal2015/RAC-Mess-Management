@@ -277,6 +277,279 @@ def test_create_user_without_phone(client, db, monkeypatch):
     db.commit.assert_called_once()
 
 # --------------------------------------------------
+# PATCH /admin/users/{user_id}
+# --------------------------------------------------    
+
+def test_update_user_name(client, db, test_user):
+    set_queries(db, make_query(first=test_user))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"name": "Updated User"},
+    )
+
+    assert response.status_code == 200
+    assert test_user.name == "Updated User"
+    db.commit.assert_called_once()
+
+def test_update_user_username(client, db, test_user):
+    set_queries(
+        db,
+        make_query(first=test_user),
+        make_query(first=None),
+    )
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"username": "updateduser"},
+    )
+
+    assert response.status_code == 200
+    assert test_user.username == "updateduser"
+    db.commit.assert_called_once()
+
+def test_update_user_duplicate_username(client, db, test_user):
+    existing_user = SimpleNamespace(
+        id=UUID("33333333-3333-3333-3333-333333333333"),
+        username="existinguser",
+    )
+
+    set_queries(
+        db,
+        make_query(first=test_user),
+        make_query(first=existing_user),
+    )
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"username": "existinguser"},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Username already exists"
+
+    assert test_user.username == "testuser"
+    db.commit.assert_not_called()
+
+def test_update_user_password(client, db, test_user, monkeypatch):
+    monkeypatch.setattr(
+        admin_routes,
+        "hash_password",
+        lambda password: "new_hashed_password",
+    )
+
+    set_queries(db, make_query(first=test_user))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"password": "newpassword123"},
+    )
+
+    assert response.status_code == 200
+    assert test_user.password_hash == "new_hashed_password"
+
+    db.commit.assert_called_once()
+
+def test_update_user_role(client, db, test_user):
+    set_queries(db, make_query(first=test_user))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"role": "driver"},
+    )
+
+    assert response.status_code == 200
+    assert test_user.role == "driver"
+
+    db.commit.assert_called_once()
+
+def test_update_user_invalid_role(client, db):
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"role": "admin"},
+    )
+
+    assert response.status_code == 422
+    db.commit.assert_not_called()
+
+def test_update_user_bus(client, db, test_user):
+    set_queries(db, make_query(first=test_user))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"bus": "Bus 2"},
+    )
+
+    assert response.status_code == 200
+    assert test_user.bus == "Bus 2"
+
+    db.commit.assert_called_once()
+
+def test_update_user_location(client, db, test_user):
+    set_queries(db, make_query(first=test_user))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"location_id": str(LOCATION_ID)},
+    )
+
+    assert response.status_code == 200
+    assert test_user.location_id == LOCATION_ID
+
+    db.commit.assert_called_once()
+
+def test_update_user_clear_location(client, db, test_user):
+    test_user.location_id = LOCATION_ID
+
+    set_queries(db, make_query(first=test_user))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"location_id": None},
+    )
+
+    assert response.status_code == 200
+    assert test_user.location_id is None
+
+    db.commit.assert_called_once()
+
+def test_update_user_deactivate(client, db, test_user):
+    set_queries(db, make_query(first=test_user))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"is_active": False},
+    )
+
+    assert response.status_code == 200
+    assert test_user.is_active is False
+
+    db.commit.assert_called_once()
+
+
+def test_update_user_activate(client, db, test_user):
+    test_user.is_active = False
+
+    set_queries(db, make_query(first=test_user))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"is_active": True},
+    )
+
+    assert response.status_code == 200
+    assert test_user.is_active is True
+
+    db.commit.assert_called_once()
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "username",
+        "password",
+        "name",
+        "role",
+        "is_active",
+    ],
+)
+
+def test_update_user_null_required_fields(client, db, field):
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={field: None},
+    )
+
+    assert response.status_code == 400
+    assert f"{field} cannot be null" in response.json()["detail"]
+
+    db.commit.assert_not_called()
+
+def test_update_user_empty_request(client, db):
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "No fields provided for update"
+
+    db.commit.assert_not_called()
+
+def test_update_user_not_found(client, db):
+    set_queries(db, make_query(first=None))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"name": "Updated User"},
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "User not found"
+
+    db.commit.assert_not_called()
+
+def test_update_user_other_battalion(client, db):
+    set_queries(db, make_query(first=None))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"name": "Updated User"},
+    )
+
+    assert response.status_code == 404
+    db.commit.assert_not_called()
+
+def test_update_user_phone(client, db, test_user):
+    set_queries(db, make_query(first=test_user))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"phone": "8765432109"},
+    )
+
+    assert response.status_code == 200
+    assert test_user.phone == "8765432109"
+    db.commit.assert_called_once()
+
+
+def test_update_user_invalid_phone(client, db, test_user):
+    set_queries(db, make_query(first=test_user))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"phone": "5876543210"},
+    )
+
+    assert response.status_code == 422
+    assert test_user.phone == "9876543210"
+    db.commit.assert_not_called()
+
+
+def test_update_user_clear_phone(client, db, test_user):
+    set_queries(db, make_query(first=test_user))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"phone": None},
+    )
+
+    assert response.status_code == 200
+    assert test_user.phone is None
+    db.commit.assert_called_once()
+
+
+def test_update_user_phone_omitted(client, db, test_user):
+    set_queries(db, make_query(first=test_user))
+
+    response = client.patch(
+        f"/admin/users/{USER_ID}",
+        json={"name": "Updated Name"},
+    )
+
+    assert response.status_code == 200
+    assert test_user.phone == "9876543210"
+
+# --------------------------------------------------
 # POST /admin/meal-items
 # --------------------------------------------------
 

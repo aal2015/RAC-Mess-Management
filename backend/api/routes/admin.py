@@ -1,5 +1,6 @@
 from datetime import date
 from uuid import UUID
+import re
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -10,7 +11,7 @@ from core.database import get_db
 from models.meal_booking import MealBooking
 from core.security import hash_password
 from models.user import User
-from schemas.user import CreateUserRequest, UserResponse
+from schemas.user import CreateUserRequest, UserResponse, UpdateUserRequest
 from models.meal_item import MealItem
 from schemas.meal_item import (
     CreateMealItemRequest,
@@ -97,6 +98,119 @@ def create_user(
     )
 
     db.add(user)
+    db.commit()
+    db.refresh(user)
+
+    return user
+
+@router.patch(
+    "/users/{user_id}",
+    response_model=UserResponse
+)
+def update_user(
+    user_id: UUID,
+    request: UpdateUserRequest,
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_current_admin)
+):
+    if not admin.battalion:
+        raise HTTPException(
+            status_code=400,
+            detail="Admin is not assigned to a battalion"
+        )
+
+    user = (
+        db.query(User)
+        .filter(
+            User.id == user_id,
+            User.battalion == admin.battalion
+        )
+        .first()
+    )
+
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    updates = request.model_dump(exclude_unset=True)
+
+    if not updates:
+        raise HTTPException(
+            status_code=400,
+            detail="No fields provided for update"
+        )
+
+    # Required fields cannot be null
+    for field in ["username", "name", "password", "role", "is_active"]:
+        if field in updates and updates[field] is None:
+            raise HTTPException(
+                status_code=400,
+                detail=f"{field} cannot be null"
+            )
+
+    # Username validation and uniqueness
+    if "username" in updates:
+        updates["username"] = updates["username"].strip()
+
+        if not updates["username"]:
+            raise HTTPException(
+                status_code=400,
+                detail="Username cannot be empty"
+            )
+
+        exists = (
+            db.query(User)
+            .filter(
+                User.username == updates["username"],
+                User.id != user_id
+            )
+            .first()
+        )
+
+        if exists:
+            raise HTTPException(
+                status_code=409,
+                detail="Username already exists"
+            )
+
+    # Name validation
+    if "name" in updates:
+        updates["name"] = updates["name"].strip()
+
+        if not updates["name"]:
+            raise HTTPException(
+                status_code=400,
+                detail="Name cannot be empty"
+            )
+
+    # Phone number handling
+    if "phone" in updates and updates["phone"] is not None:
+        updates["phone"] = updates["phone"].strip()
+
+        if not re.fullmatch(r"[6-9]\d{9}", updates["phone"]):
+            raise HTTPException(
+                status_code=400,
+                detail="Phone number must be a valid 10-digit Indian mobile number"
+            )
+
+    # Password hashing
+    if "password" in updates:
+        if not updates["password"]:
+            raise HTTPException(
+                status_code=400,
+                detail="Password cannot be empty"
+            )
+
+        updates["password_hash"] = hash_password(
+            updates.pop("password")
+        )
+
+    # Apply updates, including phone
+    for field, value in updates.items():
+        setattr(user, field, value)
+
     db.commit()
     db.refresh(user)
 
