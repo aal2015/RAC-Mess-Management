@@ -233,6 +233,11 @@ export default function AuthenticatedLayout() {
         />
 
         <Tabs.Screen
+          name="users/[id]/location"
+          options={{ href: null }}
+        />
+
+        <Tabs.Screen
           name="tracking/user-tracking"
           options={{ href: null }}
         />
