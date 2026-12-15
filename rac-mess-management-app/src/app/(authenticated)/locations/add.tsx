@@ -81,7 +81,7 @@ export default function AddLocationScreen() {
         road_name: searchResult.display_name,
       });
 
-      router.back();
+      router.push("./");
     } catch (error) {
       setError(
         error instanceof Error
@@ -207,7 +207,7 @@ export default function AddLocationScreen() {
 
         <Pressable
           style={pageStyles.cancelButton}
-          onPress={() => router.back()}
+          onPress={() => router.push("./")}
         >
           <Text style={pageStyles.cancelText}>
             Cancel
