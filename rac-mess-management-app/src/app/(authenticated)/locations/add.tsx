@@ -21,6 +21,7 @@ import RouteMap, {
   type RouteMapLocation,
 } from "@/components/RouteMap";
 
+import ScreenHeader from "@/components/ScreenHeader";
 import LogoutButton from "../../../components/LogoutButton";
 import { styles } from "../../../user/styles/users.styles";
 
@@ -120,10 +121,7 @@ export default function AddLocationScreen() {
       style={styles.container}
       contentContainerStyle={pageStyles.scrollContent}
     >
-      <View style={styles.header}>
-        <Text style={styles.title}>Add Location</Text>
-        <LogoutButton />
-      </View>
+      <ScreenHeader title="Add Location" />
 
       <View style={[styles.content, pageStyles.content]}>
         <Text style={pageStyles.label}>

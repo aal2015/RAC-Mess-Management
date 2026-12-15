@@ -77,6 +77,15 @@ export default function UsersScreen() {
         },
       },
       {
+        label: "Edit Location",
+        onPress: () => {
+          router.push({
+            pathname: "./users/[id]/location",
+            params: { id: person.id },
+          });
+        },
+      },
+      {
         label: "Meal Management",
         onPress: (person) => {
           router.push({

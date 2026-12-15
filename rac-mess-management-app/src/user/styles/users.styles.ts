@@ -61,6 +61,12 @@ export const styles = StyleSheet.create({
         color: "#374151",
     },
 
+    title: {
+        fontSize: 24,
+        fontWeight: "700",
+        
+    },
+
     addButton: {
         backgroundColor: "#2563EB",
         height: 48,
