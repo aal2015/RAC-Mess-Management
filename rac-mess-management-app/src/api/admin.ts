@@ -28,6 +28,66 @@ export class UnauthorizedError extends Error {
   }
 }
 
+
+export type UpdateUserData = {
+    username?: string;
+    name?: string;
+    phone?: string | null;
+    role?: "user" | "driver";
+    bus?: string | null;
+    password?: string;
+};
+
+export async function getUser(
+    accessToken: string,
+    userId: string
+): Promise<User> {
+    const response = await fetch(`${API_URL}/admin/users/${userId}`, {
+        method: "GET",
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+        },
+    });
+
+    if (response.status === 401) {
+        throw new UnauthorizedError();
+    }
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || "Failed to fetch user.");
+    }
+
+    return response.json();
+}
+
+export async function updateUser(
+    accessToken: string,
+    userId: string,
+    data: UpdateUserData
+): Promise<User> {
+    const response = await fetch(`${API_URL}/admin/users/${userId}`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(data),
+    });
+
+    if (response.status === 401) {
+        throw new UnauthorizedError();
+    }
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || "Failed to update user.");
+    }
+
+    return response.json();
+}
+
+
 export async function createUser(
   accessToken: string,
   data: CreateUserData
