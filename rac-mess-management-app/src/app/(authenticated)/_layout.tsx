@@ -193,12 +193,12 @@ export default function AuthenticatedLayout() {
         />
 
         <Tabs.Screen
-          name="add-user"
+          name="users/add-user"
           options={{ href: null }}
         />
 
         <Tabs.Screen
-          name="user-detail/[id]"
+          name="users/user-detail/[id]"
           options={{ href: null }}
         />
 

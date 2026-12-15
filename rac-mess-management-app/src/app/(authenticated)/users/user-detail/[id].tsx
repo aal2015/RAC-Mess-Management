@@ -17,14 +17,14 @@ import { useEffect, useState } from "react";
 import ScreenHeader from "@/components/ScreenHeader";
 import UserLocation from "@/components/UserLocation/UserLocation";
 
-import { useAuth } from "../../../auth/AuthContext";
+import { useAuth } from "../../../../auth/AuthContext";
 
 import {
   getBattalionUsers,
   type User,
-} from "../../../api/admin";
+} from "../../../../api/admin";
 
-import { styles } from "../../../user/styles/user-detail.styles";
+import { styles } from "../../../../user/styles/user-detail.styles";
 
 export default function UserDetailScreen() {
   const router = useRouter();

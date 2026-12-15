@@ -8,12 +8,12 @@ import {
 } from "react-native";
 import { useCallback, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useAuth } from "../../auth/AuthContext";
+import { useAuth } from "../../../auth/AuthContext";
 import {
   getBattalionUsers,
   UnauthorizedError,
   type User,
-} from "../../api/admin";
+} from "../../../api/admin";
 import DataTable from "@/components/DataTable/DataTable";
 import type {
   DataTableColumn,
@@ -21,7 +21,7 @@ import type {
 } from "@/components/DataTable/types";
 import ScreenHeader from "@/components/ScreenHeader";
 
-import { styles } from "../../user/styles/users.styles";
+import { styles } from "../../../user/styles/users.styles";
 
 
 export default function UsersScreen() {
@@ -62,7 +62,7 @@ export default function UsersScreen() {
         label: "View Details",
         onPress: (person) => {
           router.push({
-            pathname: "./user-detail/[id]",
+            pathname: "./users/user-detail/[id]",
             params: { id: person.id },
           });
         },
@@ -138,7 +138,7 @@ export default function UsersScreen() {
       <View style={styles.content}>
         <Pressable
           style={styles.addButton}
-          onPress={() => router.push("./add-user")}
+          onPress={() => router.push("./users/add-user")}
         >
           <Text style={styles.addButtonText}>
             + Add User

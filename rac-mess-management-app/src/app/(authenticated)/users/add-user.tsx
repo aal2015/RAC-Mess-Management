@@ -7,9 +7,9 @@ import {
 } from "react-native";
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { styles } from "../../user/styles/add-user.styles";
-import { createUser } from "../../api/admin";
-import { useAuth } from "../../auth/AuthContext";
+import { styles } from "../../../user/styles/add-user.styles";
+import { createUser } from "../../../api/admin";
+import { useAuth } from "../../../auth/AuthContext";
 
 type Role = "user" | "driver";
 
