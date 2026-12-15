@@ -103,6 +103,39 @@ def create_user(
 
     return user
 
+@router.get(
+    "/users/{user_id}",
+    response_model=UserResponse
+)
+
+def get_user(
+    user_id: UUID,
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_current_admin)
+):
+    if not admin.battalion:
+        raise HTTPException(
+            status_code=400,
+            detail="Admin is not assigned to a battalion"
+        )
+
+    user = (
+        db.query(User)
+        .filter(
+            User.id == user_id,
+            User.battalion == admin.battalion
+        )
+        .first()
+    )
+
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    return user
+
 @router.patch(
     "/users/{user_id}",
     response_model=UserResponse
