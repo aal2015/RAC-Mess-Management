@@ -218,6 +218,11 @@ export default function AuthenticatedLayout() {
         />
 
         <Tabs.Screen
+          name="users/[id]/edit"
+          options={{ href: null }}
+        />
+
+        <Tabs.Screen
           name="driver/active-delivery"
           options={{ href: null }}
         />
