@@ -23,14 +23,14 @@ export default function AddUserScreen() {
             bus: values.role === "driver" ? values.bus : null,
         });
 
-        router.back();
+        router.push("./");
     }
 
     return (
         <UserForm
             mode="create"
             onSubmit={handleSubmit}
-            onCancel={() => router.back()}
+            onCancel={() => router.push("./")}
         />
     );
 }
