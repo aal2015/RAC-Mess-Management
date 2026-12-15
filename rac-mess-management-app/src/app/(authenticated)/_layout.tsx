@@ -110,7 +110,7 @@ export default function AuthenticatedLayout() {
         <Tabs.Screen
           name="locations"
           options={{
-            href: isAdmin ? "/locations" : null,
+            href: isAdmin ? "locations" : null,
             title: "Locations",
             tabBarIcon: ({ color, size }) => (
               <Ionicons
@@ -228,7 +228,7 @@ export default function AuthenticatedLayout() {
         />
 
         <Tabs.Screen
-          name="location/add"
+          name="locations/add"
           options={{ href: null }}
         />
 

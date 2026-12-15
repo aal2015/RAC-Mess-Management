@@ -10,7 +10,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useAuth } from "../../auth/AuthContext";
+import { useAuth } from "../../../auth/AuthContext";
 import {
   getLocations,
   type Location,
@@ -20,9 +20,9 @@ import LocationDetails from "@/components/location/LocationDetails";
 import { getBattalionUsersWithLocations } from "@/api/users";
 import DataTable from "@/components/DataTable/DataTable";
 import type { DataTableColumn } from "@/components/DataTable/types";
-import LogoutButton from "../../components/LogoutButton";
-import ScreenHeader from '../../components/ScreenHeader';
-import { styles } from "../../user/styles/users.styles";
+import LogoutButton from "../../../components/LogoutButton";
+import ScreenHeader from '../../../components/ScreenHeader';
+import { styles } from "../../../user/styles/users.styles";
 
 export default function LocationsScreen() {
   const router = useRouter();
@@ -171,7 +171,7 @@ export default function LocationsScreen() {
       <View style={styles.content}>
         <Pressable
           style={styles.addButton}
-          onPress={() => router.push("/location/add")}
+          onPress={() => router.push("/locations/add")}
         >
           <Text style={styles.addButtonText}>
             Add Location
