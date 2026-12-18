@@ -202,45 +202,41 @@ export default function EditUserLocationScreen() {
                 keyboardShouldPersistTaps="handled"
                 ListHeaderComponent={
                     <View>
-                        {/* User details */}
-                        <View style={styles.section}>
-                            <Text style={styles.sectionTitle}>User Details</Text>
+                        <View style={styles.unifiedCard}>
+                            {/* User Information */}
+                            <Text style={styles.sectionTitle}>User Information</Text>
 
-                            <View style={styles.userCard}>
-                                <Text style={styles.userName}>
-                                    {user.name}
-                                </Text>
-
-                                <Text style={styles.userUsername}>
-                                    {user.username}
-                                </Text>
+                            <View style={styles.userInfoRow}>
+                                <Text style={styles.label}>Name:</Text>
+                                <Text style={styles.value}>{user?.name ?? "—"}</Text>
                             </View>
-                        </View>
 
-                        {/* Current location */}
-                        <View style={styles.section}>
-                            <Text style={styles.sectionTitle}>
+                            <View style={styles.userInfoRow}>
+                                <Text style={styles.label}>Username:</Text>
+                                <Text style={styles.value}>{user?.username ?? "—"}</Text>
+                            </View>
+
+                            {/* Current Location */}
+                            <Text style={[styles.sectionTitle, { marginTop: 24 }]}>
                                 Current Location
                             </Text>
 
-                            <View style={styles.currentLocationCard}>
-                                {currentLocation ? (
-                                    <>
-                                        <Text style={styles.currentLocationName}>
-                                            {currentLocation.road_name || "Unnamed Location"}
-                                        </Text>
-
-                                        <Text style={styles.coordinates}>
-                                            {currentLocation.latitude.toFixed(6)},{" "}
-                                            {currentLocation.longitude.toFixed(6)}
-                                        </Text>
-                                    </>
-                                ) : (
-                                    <Text style={styles.noLocationText}>
-                                        No location assigned to this user.
-                                    </Text>
-                                )}
+                            <View style={styles.locationInfoRow}>
+                                <Text style={styles.label}>Address:</Text>
+                                <Text style={styles.value}>
+                                    {currentLocation?.road_name || "No location assigned"}
+                                </Text>
                             </View>
+
+                            {currentLocation && (
+                                <View style={styles.locationInfoRow}>
+                                    <Text style={styles.label}>Coordinates:</Text>
+                                    <Text style={styles.value}>
+                                        {currentLocation.latitude.toFixed(6)},{" "}
+                                        {currentLocation.longitude.toFixed(6)}
+                                    </Text>
+                                </View>
+                            )}
                         </View>
 
                         {/* Available locations */}
@@ -494,5 +490,40 @@ const styles = StyleSheet.create({
     disabledButton: {
         backgroundColor: "#94A3B8",
         opacity: 0.6,
+    },
+
+    unifiedCard: {
+        backgroundColor: "#FFFFFF",
+        borderWidth: 1,
+        borderColor: "#E5E7EB",
+        borderRadius: 16,
+        padding: 24,
+    },
+
+    userInfoRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        paddingVertical: 8,
+    },
+
+    locationInfoRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        paddingVertical: 8,
+    },
+
+    label: {
+        fontSize: 14,
+        fontWeight: "600",
+        color: "#374151",
+        width: 120, // Fixed width for alignment
+    },
+
+    value: {
+        fontSize: 15,
+        color: "#1F2937",
+        flex: 1, // Takes remaining space
     },
 });
