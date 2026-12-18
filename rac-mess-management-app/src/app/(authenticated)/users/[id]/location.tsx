@@ -212,7 +212,7 @@ export default function EditUserLocationScreen() {
                                 </Text>
 
                                 <Text style={styles.userUsername}>
-                                    @{user.username}
+                                    {user.username}
                                 </Text>
                             </View>
                         </View>
