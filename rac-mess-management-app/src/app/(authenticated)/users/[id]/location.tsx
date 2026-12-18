@@ -20,6 +20,9 @@ import {
 } from "@/api/location";
 import { User, getBattalionUsers } from "@/api/admin";
 import ScreenHeader from "@/components/ScreenHeader";
+import RouteMap, {
+    type RouteMapLocation,
+} from "@/components/RouteMap";
 
 export default function EditUserLocationScreen() {
     const router = useRouter();
@@ -31,6 +34,9 @@ export default function EditUserLocationScreen() {
     const [currentLocation, setCurrentLocation] = useState<Location | null>(
         null
     );
+
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
+    const [showSuccess, setShowSuccess] = useState(false);
 
     const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
 
@@ -106,6 +112,8 @@ export default function EditUserLocationScreen() {
 
         try {
             setSaving(true);
+            setError(null);
+            setShowSuccess(false);
 
             const updatedLocation = await assignUserLocation(
                 accessToken,
@@ -113,15 +121,20 @@ export default function EditUserLocationScreen() {
                 selectedLocationId
             );
 
+            console.log("Updated location:", JSON.stringify(updatedLocation, null, 2));
+            console.log("Latitude:", updatedLocation.latitude);
+            console.log("Longitude:", updatedLocation.longitude);
+
             setCurrentLocation(updatedLocation);
             setSelectedLocationId(updatedLocation.id);
 
-            Alert.alert("Success", "User location assigned successfully.");
-            router.back();
+            setSuccessMessage("User location updated successfully.");
+            setShowSuccess(true);
         } catch (err) {
-            Alert.alert(
-                "Error",
-                err instanceof Error ? err.message : "Failed to assign location"
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Failed to update user location."
             );
         } finally {
             setSaving(false);
@@ -189,10 +202,28 @@ export default function EditUserLocationScreen() {
         );
     }
 
+    const selectedLocation = locations.find(
+        (item) => item.id === selectedLocationId
+    );
+
+    const mapLocation = selectedLocation ?? currentLocation;
+
+    const mapLocations: RouteMapLocation[] = mapLocation
+        ? [
+            {
+                id: mapLocation.id,
+                name: mapLocation.road_name ?? "Selected Location",
+                username: user?.username ?? "",
+                latitude: Number(mapLocation.latitude),
+                longitude: Number(mapLocation.longitude),
+                road_name: mapLocation.road_name,
+            },
+        ]
+        : [];
+
     return (
         <View style={styles.container}>
             <ScreenHeader title="User Location" />
-
 
             <FlatList
                 data={filteredLocations}
@@ -202,8 +233,8 @@ export default function EditUserLocationScreen() {
                 keyboardShouldPersistTaps="handled"
                 ListHeaderComponent={
                     <View>
+                        {/* User and Current Location */}
                         <View style={styles.unifiedCard}>
-                            {/* User Information */}
                             <Text style={styles.sectionTitle}>User Information</Text>
 
                             <View style={styles.userInfoRow}>
@@ -216,7 +247,6 @@ export default function EditUserLocationScreen() {
                                 <Text style={styles.value}>{user?.username ?? "—"}</Text>
                             </View>
 
-                            {/* Current Location */}
                             <Text style={[styles.sectionTitle, { marginTop: 24 }]}>
                                 Current Location
                             </Text>
@@ -239,11 +269,9 @@ export default function EditUserLocationScreen() {
                             )}
                         </View>
 
-                        {/* Available locations */}
+                        {/* Available Locations */}
                         <View style={styles.section}>
-                            <Text style={styles.sectionTitle}>
-                                Select New Location
-                            </Text>
+                            <Text style={styles.sectionTitle}>Select New Location</Text>
 
                             <TextInput
                                 style={styles.searchInput}
@@ -270,31 +298,71 @@ export default function EditUserLocationScreen() {
                     </View>
                 }
                 ListFooterComponent={
-                    <View style={styles.footer}>
-                        <Pressable
-                            style={styles.cancelButton}
-                            onPress={() => router.back()}
-                            disabled={saving}
-                        >
-                            <Text style={styles.cancelButtonText}>Cancel</Text>
-                        </Pressable>
-
-                        <Pressable
-                            style={[
-                                styles.saveButton,
-                                (!hasChanges || saving) && styles.disabledButton,
-                            ]}
-                            onPress={handleSave}
-                            disabled={!hasChanges || saving}
-                        >
-                            {saving ? (
-                                <ActivityIndicator color="#FFFFFF" />
-                            ) : (
-                                <Text style={styles.saveButtonText}>
-                                    Save Location
+                    <View>
+                        {/* Map */}
+                        {mapLocations.length > 0 && (
+                            <View style={styles.section}>
+                                <Text style={styles.sectionTitle}>
+                                    {selectedLocationId !== currentLocation?.id
+                                        ? "Selected Location on Map"
+                                        : "Current Location on Map"}
                                 </Text>
-                            )}
-                        </Pressable>
+
+                                <RouteMap locations={mapLocations} />
+                            </View>
+                        )}
+
+                        {/* Error */}
+                        {error && (
+                            <Text style={styles.errorText}>{error}</Text>
+                        )}
+
+                        {/* Success */}
+                        {showSuccess && (
+                            <View style={styles.successContainer}>
+                                <View style={styles.successContent}>
+                                    <Text style={styles.successText}>
+                                        {successMessage}
+                                    </Text>
+
+                                    <Pressable
+                                        onPress={() => setShowSuccess(false)}
+                                    >
+                                        <Text style={styles.closeSuccessText}>
+                                            Close
+                                        </Text>
+                                    </Pressable>
+                                </View>
+                            </View>
+                        )}
+
+                        {/* Actions */}
+                        <View style={styles.footer}>
+                            <Pressable
+                                style={styles.cancelButton}
+                                onPress={() => router.back()}
+                                disabled={saving}
+                            >
+                                <Text style={styles.cancelButtonText}>Cancel</Text>
+                            </Pressable>
+
+                            <Pressable
+                                style={[
+                                    styles.saveButton,
+                                    (!hasChanges || saving) && styles.disabledButton,
+                                ]}
+                                onPress={handleSave}
+                                disabled={!hasChanges || saving}
+                            >
+                                {saving ? (
+                                    <ActivityIndicator color="#FFFFFF" />
+                                ) : (
+                                    <Text style={styles.saveButtonText}>
+                                        Update Location
+                                    </Text>
+                                )}
+                            </Pressable>
+                        </View>
                     </View>
                 }
             />
@@ -525,5 +593,33 @@ const styles = StyleSheet.create({
         fontSize: 15,
         color: "#1F2937",
         flex: 1, // Takes remaining space
+    },
+
+    successContainer: {
+        backgroundColor: "#E8F5E9",
+        borderRadius: 8,
+        padding: 14,
+        marginHorizontal: 16,
+        marginTop: 12,
+    },
+
+    successContent: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+    },
+
+    successText: {
+        color: "#2E7D32",
+        fontSize: 14,
+        fontWeight: "600",
+        flex: 1,
+    },
+
+    closeSuccessText: {
+        color: "#2E7D32",
+        fontSize: 14,
+        fontWeight: "700",
+        marginLeft: 12,
     },
 });

@@ -587,7 +587,10 @@ def update_user_location(
 
     return location
 
-@router.patch("/locations/{username}/assign")
+@router.patch(
+    "/locations/{username}/assign",
+    response_model=LocationResponse,
+)
 def assign_user_location(
     username: str,
     request: AssignLocationRequest,
@@ -628,6 +631,7 @@ def assign_user_location(
 
     user.location_id = location.id
     db.commit()
+    db.refresh(location)
 
     return location
 
