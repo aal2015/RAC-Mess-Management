@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { useState } from "react";
 
-import { styles } from "../../user/styles/meal-management.styles";
+import { styles } from "../../../user/styles/meal-management.styles";
 
 type Meal = {
   id: number;
