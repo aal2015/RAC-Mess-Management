@@ -1,5 +1,3 @@
-# routers/meal_item.py
-
 from datetime import date
 from uuid import UUID
 
@@ -32,27 +30,25 @@ def check_admin(current_user: User):
         )
 
 
-# READ ALL MEAL ITEMS
+# READ MEAL ITEMS FOR A SPECIFIC DATE
 @router.get("", response_model=list[MealItemResponse])
 def get_meal_items(
-    served_date: date | None = None,
+    served_date: date,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-
-    query = db.query(MealItem).filter(
-        MealItem.battalion == current_user.battalion
-    )
-
-    if served_date:
-        query = query.filter(
-            MealItem.served_date == served_date
+    return (
+        db.query(MealItem)
+        .filter(
+            MealItem.battalion == current_user.battalion,
+            MealItem.served_date == served_date,
         )
-
-    return query.order_by(
-        MealItem.served_date.asc(),
-        MealItem.item.asc(),
-    ).all()
+        .order_by(
+            MealItem.meal_type.asc(),
+            MealItem.item.asc(),
+        )
+        .all()
+    )
 
 
 # READ ONE MEAL ITEM
@@ -61,7 +57,7 @@ def get_meal_item(
     meal_item_id: UUID,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-): 
+):
     meal_item = (
         db.query(MealItem)
         .filter(
@@ -89,17 +85,20 @@ def create_meal_item(
 ):
     check_admin(current_user)
 
-    meal_item = MealItem(
-        item=request.item.strip(),
-        battalion=current_user.battalion,
-        served_date=request.served_date,
-    )
+    item = request.item.strip()
 
-    if not meal_item.item:
+    if not item:
         raise HTTPException(
             status_code=400,
             detail="Meal item cannot be empty",
         )
+
+    meal_item = MealItem(
+        item=item,
+        battalion=current_user.battalion,
+        served_date=request.served_date,
+        meal_type=request.meal_type,
+    )
 
     db.add(meal_item)
 
@@ -110,7 +109,7 @@ def create_meal_item(
         db.rollback()
         raise HTTPException(
             status_code=409,
-            detail="This meal item already exists for this date",
+            detail="This meal item already exists for this date and meal type",
         )
 
     return meal_item
@@ -155,6 +154,7 @@ def update_meal_item(
                 status_code=400,
                 detail="Meal item cannot be empty",
             )
+
         updates["item"] = updates["item"].strip()
 
     if any(value is None for value in updates.values()):
@@ -173,7 +173,7 @@ def update_meal_item(
         db.rollback()
         raise HTTPException(
             status_code=409,
-            detail="This meal item already exists for this date",
+            detail="This meal item already exists for this date and meal type",
         )
 
     return meal_item

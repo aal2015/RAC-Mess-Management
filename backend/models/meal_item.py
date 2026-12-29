@@ -51,11 +51,17 @@ class MealItem(Base):
         onupdate=func.now(),
     )
 
+    meal_type: Mapped[str] = mapped_column(
+        String,
+        nullable=False,
+    )
+
     __table_args__ = (
         UniqueConstraint(
             "item",
             "battalion",
             "served_date",
-            name="uq_meal_items_item_battalion_date",
+            "meal_type",
+            name="uq_meal_items_item_battalion_date_type",
         ),
     )
