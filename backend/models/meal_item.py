@@ -1,8 +1,14 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import UUID as SQLAlchemyUUID
-from sqlalchemy import DateTime, String, func
+from sqlalchemy import (
+    UUID as SQLAlchemyUUID,
+    Date,
+    DateTime,
+    String,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from core.database import Base
@@ -27,6 +33,11 @@ class MealItem(Base):
         nullable=False,
     )
 
+    served_date: Mapped[date] = mapped_column(
+        Date,
+        nullable=False,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -37,4 +48,14 @@ class MealItem(Base):
         DateTime(timezone=True),
         nullable=False,
         server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "item",
+            "battalion",
+            "served_date",
+            name="uq_meal_items_item_battalion_date",
+        ),
     )

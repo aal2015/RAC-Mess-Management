@@ -558,14 +558,18 @@ def test_create_meal_item_success(client, db):
     set_refresh_defaults(db)
 
     response = client.post(
-    "/admin/meal-items",
-    json={"item": "  Rice  "},
+        "/admin/meal-items",
+        json={
+            "item": "  Rice  ",
+            "served_date": "2026-12-29",
+        },
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 201
     data = response.json()
     assert data["item"] == "Rice"
     assert data["id"] is not None
+
     db.add.assert_called_once()
     db.commit.assert_called_once()
 
@@ -574,20 +578,27 @@ def test_create_meal_item_duplicate(client, db):
     set_queries(db, make_query(first=existing))
 
     response = client.post(
-    "/admin/meal-items",
-    json={"item": " Rice "},
+        "/admin/meal-items",
+        json={
+            "item": " Rice ",
+            "served_date": "2026-12-29",
+        },
     )
 
     assert response.status_code == 409
-    assert response.json()["detail"] == "Meal item already exists"
+    assert response.json()["detail"] == "Meal item already exists for this date"
+
     db.add.assert_not_called()
 
 def test_create_meal_item_admin_without_battalion(client, db, admin):
     admin.battalion = None
 
     response = client.post(
-    "/admin/meal-items",
-    json={"item": "Rice"},
+        "/admin/meal-items",
+        json={
+            "item": "Rice",
+            "served_date": "2026-12-29",
+        },
     )
 
     assert response.status_code == 400

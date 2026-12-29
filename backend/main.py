@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.routes import auth, admin, health, users, maintainer, location, admin_routes, routes, tracking
+from api.routes import auth, admin, health, users, maintainer, location, admin_routes, routes, tracking, meal_item
 from models.user import User
 from models.location import Location
 from models.meal_item import MealItem
@@ -30,3 +30,4 @@ app.include_router(location.router)
 app.include_router(admin_routes.router)
 app.include_router(routes.router)
 app.include_router(tracking.router)
+app.include_router(meal_item.router)

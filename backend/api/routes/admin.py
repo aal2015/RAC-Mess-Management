@@ -252,6 +252,7 @@ def update_user(
 @router.post(
     "/meal-items",
     response_model=MealItemResponse,
+    status_code=201,
 )
 def create_meal_item(
     request: CreateMealItemRequest,
@@ -264,11 +265,20 @@ def create_meal_item(
             detail="Admin is not assigned to a battalion",
         )
 
+    item_name = request.item.strip()
+
+    if not item_name:
+        raise HTTPException(
+            status_code=400,
+            detail="Meal item cannot be empty",
+        )
+
     exists = (
         db.query(MealItem)
         .filter(
-            MealItem.item == request.item.strip(),
+            MealItem.item == item_name,
             MealItem.battalion == admin.battalion,
+            MealItem.served_date == request.served_date,
         )
         .first()
     )
@@ -276,12 +286,13 @@ def create_meal_item(
     if exists:
         raise HTTPException(
             status_code=409,
-            detail="Meal item already exists",
+            detail="Meal item already exists for this date",
         )
 
     meal_item = MealItem(
-        item=request.item.strip(),
+        item=item_name,
         battalion=admin.battalion,
+        served_date=request.served_date,
     )
 
     db.add(meal_item)
